@@ -46,7 +46,7 @@ int main() {
         TrainConfig cfg;
         cfg.steps_scaler = 0.5f;
         cfg.sh_degree_warmup_every = 1000;
-        cfg.supervision_warmup = 0;
+        cfg.erank_reg_warmup = 0;
         cfg.max_steps = 100;
         const auto original = cfg;
         train_apply_steps_scaler(cfg);
@@ -54,14 +54,14 @@ int main() {
                 cfg.calib_warp_start_iter == original.calib_warp_start_iter / 2 &&
                 cfg.pca_reg_start_iter == original.pca_reg_start_iter / 2 &&
                 cfg.sh_degree_warmup_every == 500 && cfg.max_steps == 50 &&
-                cfg.supervision_warmup == 0 && cfg.cap_max == original.cap_max &&
+                cfg.erank_reg_warmup == 0 && cfg.cap_max == original.cap_max &&
                 cfg.refine_every == original.refine_every,
                 "step scaling changed budgets or failed to move stage boundaries");
         train_apply_steps_scaler(cfg);
         require(cfg.num_iterations == original.num_iterations / 2 && cfg.steps_scaler == 1.0f,
                 "step scaling compounded");
         cfg.num_iterations = 100;
-        cfg.background_mode = "sh";
+        cfg.background_mode = "skybox";
         cfg.background_sh_degree = 4;
         cfg.sh_decay = 0.1f;
         RunState state;
