@@ -236,6 +236,11 @@ struct DensifyConfig {
     // A refine that finds more than this share dead lowers the weight test
     // toward min_opacity; it climbs back while fewer die. <= 0: no limit.
     float max_dead_fraction             = 0.0f;
+    // Each refine also relocates this share of the splats whose removal would
+    // change the renders least, scored over the last low_impact_score_steps
+    // steps of the refine window (<= 0: the whole window). 0 disables.
+    float relocate_low_impact_fraction  = 0.0f;
+    int   low_impact_score_steps        = 20;
     float max_screen_size               = 0.0f;
     float max_screen_size_clip_hardness = 0.0f;
     // With the soft penalty on, the hard clip drops to a once-per-refine
@@ -360,8 +365,7 @@ struct BilagridStepConfig {
 };
 
 
-// Background blending step config. When mode=Noise, only `randomize_weight`
-// Adam over the per-band SH coefficients (index 0 = DC color, 1+ = bands).
+// Background blending step config: the skybox's Adam rates and this step's draw.
 enum class BackgroundSuppression : int {
     None = 0,
     Noise = 1,         // a color per pixel
@@ -372,6 +376,10 @@ enum class BackgroundSuppression : int {
 struct BackgroundStepConfig {
     float    lr_dc           = 0.0f;
     float    lr_sh           = 0.0f;
+    // Spherical Voronoi: cell colors, site directions, log sharpness.
+    float    lr_sv_color     = 0.0f;
+    float    lr_sv_site      = 0.0f;
+    float    lr_sv_sharpness = 0.0f;
     float    randomize_weight = 0.0f;
     uint32_t seed             = 0;
     // Sh mode only: the band this step evaluates, which sh_decay walks down.

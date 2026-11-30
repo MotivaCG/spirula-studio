@@ -12,6 +12,9 @@
   X("background_sh.background_sh_bwd",               Background,  Pixels) \
   X("background_sh.background_sh_bwd_reduce",        Background,  Pixels) \
   X("background_sh.background_sh_fwd",               Background,  Pixels) \
+  X("background_sv.background_sv_bwd",               Background,  Pixels) \
+  X("background_sv.background_sv_fwd",               Background,  Pixels) \
+  X("background_sv.background_sv_prepare",           Background,  Fixed) \
   X("bilagrid_affine.bilagrid_affine_bwd_v1_grid",   Appearance,  Pixels) \
   X("bilagrid_affine.bilagrid_affine_bwd_v1_rgb",    Appearance,  Pixels) \
   X("bilagrid_affine.bilagrid_affine_bwd_v2",        Appearance,  Pixels) \
@@ -209,6 +212,8 @@
   X("sort_scan.sort_hist_u64",                       Scope,       Scope) \
   X("sort_scan.sort_spine_global",                   Scope,       Scope) \
   X("sort_scan.sort_spine_local",                    Scope,       Scope) \
+  X("splat_impact.retire_low_impact",                Densify,     Splats) \
+  X("splat_impact.splat_impact_2d",                  Densify,     SplatsPixels) \
   X("surfel_test.surfel_eval",                       Other,       Fixed) \
   X("test_kernels.dispatch_grid",                    Other,       Fixed) \
   X("test_kernels.dispatch_group_only",              Other,       Fixed) \
