@@ -137,7 +137,6 @@ HEADER_SOURCES = dict([
          "Relocation.cu",
          "DensifyNoise.cu",        # exploration noise
          "SplatDecay.cu",          # per-refine opacity/scale decay
-         "SplatImpact.cu",         # relocation of the least useful splats
          "DensifySplitFilter.cu",  # long-axis split, image edge filters
          "RegionWeight.cu"),       # the region test that gates the draw
 ])
