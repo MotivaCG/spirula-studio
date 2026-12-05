@@ -282,6 +282,14 @@ if(SS_BUILD_GUI)
         ${SS_ROOT}/assets/fonts/SpirulaUI-Regular.ttf
         ${CMAKE_BINARY_DIR}/app_generated/ui_font.h
         UiFont)
+    ss_embed_file(
+        ${SS_ROOT}/assets/fonts/SpirulaUI-Semibold.ttf
+        ${CMAKE_BINARY_DIR}/app_generated/ui_font_bold.h
+        UiFontBold)
+    ss_embed_file(
+        ${SS_ROOT}/assets/fonts/SpirulaMono-Regular.ttf
+        ${CMAKE_BINARY_DIR}/app_generated/ui_font_mono.h
+        UiFontMono)
     ss_cjk_faces()
 
     # The window icon X11 wants handed to it (GuiMain.cpp) and the one the
@@ -297,6 +305,25 @@ if(SS_BUILD_GUI)
         ${SS_ROOT}/assets/banner.png
         ${CMAKE_BINARY_DIR}/app_generated/app_banner.h
         AppBanner)
+
+    # The other designs Settings > Icon & Banner offers beside those two,
+    # rendered by tools/make_icon.py --theme. Comment a line out to leave
+    # that design out of the build.
+    ss_embed_artwork(${CMAKE_BINARY_DIR}/app_generated/app_artwork.h
+        pearls
+        quilling
+        stairwell
+        specimen
+        paperweight
+        abyss
+        galaxy
+        beach
+        armillary
+        ribbon
+        neon
+        engraving
+        jetty
+    )
 
     ss_embed_file(${SS_ROOT}/viewer/js/shaders.js
         ${CMAKE_BINARY_DIR}/app_generated/splat_shaders.h SplatShaders)
@@ -490,6 +517,11 @@ add_executable(frame_pick_test
     ${SS_SRC}/app/FrameSharpness.cpp)
 ss_configure_app(frame_pick_test)
 
+# The ffmpeg `select` an adaptive plan becomes, against the clock: no device.
+add_executable(frame_clock_test ${SS_SRC}/app/tests/frame_clock_test.cpp)
+ss_configure_app(frame_clock_test)
+add_test(NAME frame_clock_test COMMAND frame_clock_test)
+
 add_executable(model_download_test
     ${SS_SRC}/app/tests/model_download_test.cpp
     ${SS_SRC}/app/gui/ModelCache.cpp
@@ -511,9 +543,35 @@ add_test(NAME data_manager_validation_test COMMAND data_manager_validation_test)
 set_tests_properties(data_manager_validation_test PROPERTIES
     LABELS "cpu;headless" TIMEOUT 15)
 
+# Frame names in a crash report. POSIX: the Windows walk is separate code.
+if(NOT WIN32)
+    add_executable(crash_log_test
+        ${SS_SRC}/app/tests/crash_log_test.cpp
+        ${SS_SRC}/app/CrashLog.cpp)
+    target_include_directories(crash_log_test PRIVATE ${SS_SRC} ${CMAKE_BINARY_DIR})
+    target_link_libraries(crash_log_test PRIVATE ss_i18n Threads::Threads ${CMAKE_DL_LIBS})
+    target_compile_definitions(crash_log_test PRIVATE ${SS_I18N_DEFS})
+    target_compile_options(crash_log_test PRIVATE
+        $<$<COMPILE_LANGUAGE:CXX>:${SPLAT_CXX_FLAGS}>)
+    set_property(TARGET crash_log_test PROPERTY CXX_STANDARD 17)
+    # ELF: dladdr names only exported symbols.
+    set_property(TARGET crash_log_test PROPERTY ENABLE_EXPORTS ON)
+    add_test(NAME crash_log_test COMMAND crash_log_test)
+    set_tests_properties(crash_log_test PROPERTIES LABELS "cpu;headless" TIMEOUT 30)
+endif()
+
 add_test(NAME subprocess_lifecycle_test COMMAND subprocess_lifecycle_test)
 set_tests_properties(subprocess_lifecycle_test PROPERTIES
     LABELS "cpu;headless" TIMEOUT 600)
+
+add_executable(early_stopping_test ${SS_SRC}/app/tests/early_stopping_test.cpp)
+target_include_directories(early_stopping_test PRIVATE ${SS_SRC})
+set_property(TARGET early_stopping_test PROPERTY CXX_STANDARD 17)
+target_compile_options(early_stopping_test PRIVATE
+    $<$<COMPILE_LANGUAGE:CXX>:${SPLAT_CXX_FLAGS}>)
+add_test(NAME early_stopping_test COMMAND early_stopping_test)
+set_tests_properties(early_stopping_test PROPERTIES
+    LABELS "cpu;headless" TIMEOUT 15)
 
 if(NOT WIN32)
     add_executable(http_server_test
@@ -621,11 +679,12 @@ if(SS_BUILD_GUI)
         # The option table as the dataset panel reads it, against the real one.
         add_executable(sfm_options_test
             ${SS_SRC}/app/gui/tests/sfm_options_test.cpp
+            ${SS_SRC}/app/gui/SfmInProcess.cpp
             ${SS_SRC}/app/gui/SfmOptions.cpp)
         ss_configure_app(sfm_options_test)
         target_link_libraries(sfm_options_test PRIVATE ss_sfm)
         target_compile_definitions(sfm_options_test PRIVATE SS_TOOL_SFM=1)
-        add_test(NAME sfm_options_test COMMAND sfm_options_test)
+        add_test(NAME sfm_options_test COMMAND sfm_options_test $<TARGET_FILE:spirula>)
         set_tests_properties(sfm_options_test PROPERTIES LABELS "cpu;headless" TIMEOUT 30)
     endif()
 
@@ -637,6 +696,10 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/tests/progress_clock_test.cpp
         ${SS_SRC}/app/gui/ProgressClock.cpp)
     ss_configure_app(progress_clock_test)
+
+    add_executable(desktop_entry_test
+        ${SS_SRC}/app/gui/tests/desktop_entry_test.cpp)
+    ss_configure_app(desktop_entry_test)
 
     add_executable(recent_list_test
         ${SS_SRC}/app/gui/tests/recent_list_test.cpp
@@ -658,6 +721,8 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/edit/EditDoc.cpp
         ${SS_SRC}/app/gui/edit/ElementGrid.cpp
         ${SS_SRC}/app/gui/edit/Selection.cpp
+        ${SS_SRC}/app/gui/Layout.cpp
+        ${SS_SRC}/app/gui/Icons.cpp
         ${SS_SRC}/app/gui/Automation.cpp
         ${SS_SRC}/app/AppPaths.cpp)
     ss_configure_app(distance_scale_test)
@@ -696,6 +761,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/SfmProgress.cpp
         ${SS_SRC}/app/gui/GlLoader.cpp
         ${SS_SRC}/app/gui/Layout.cpp
+        ${SS_SRC}/app/gui/Icons.cpp
         ${SS_SRC}/app/gui/Automation.cpp
         ${SS_SRC}/app/AppPaths.cpp
         ${SS_SRC}/app/FrameMask.cpp

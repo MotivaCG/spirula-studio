@@ -13,6 +13,7 @@
 // web viewer wiring.
 
 #include "app/DeviceIssue.h"
+#include "app/AppPaths.h"
 #include "app/RunLog.h"
 #include "app/Tools.h"
 #include "app/TrainerCore.h"
@@ -532,6 +533,7 @@ int spirula_train_main(int argc, char** argv) {
         session.preset = preset;
         session.run_log = log_file.string();
         session.app_version = SS_VERSION;
+        session.roi_mask_cache = (std::filesystem::path(app::cache_dir()) / "roi-masks").string();
         session.log_fn = [&run_log](const std::string& s) {
             std::printf("%s\n", s.c_str());
             std::fflush(stdout);
@@ -567,7 +569,7 @@ int spirula_train_main(int argc, char** argv) {
         // ---- Train loop ------------------------------------------------------
         TrainerCallbacks cb;
         cb.on_step = [&](const TrainerProgress& p) {
-            if (p.step % 100 == 0 || p.step == p.total_steps - 1) {
+            if (p.step % 100 == 0 || p.step == p.total_steps - 1 || p.early_stopped) {
                 // step + 1 is steps completed, as in the GUI. Both numbers
                 // are padded here, not by the message, so they keep their
                 // column while the words around them change length.
@@ -621,7 +623,7 @@ int spirula_train_main(int argc, char** argv) {
         }
         // Held-out eval. Replaces the engine's DataManager, so nothing may
         // train afterwards -- and the viewer, which only reads splats, is
-        // unaffected. TODO: early stopping on the validation split.
+        // unaffected.
         session.eval();
         cli::run_finish_command(finish_command,
                                 format(tmsg::finish_cmd_trained,

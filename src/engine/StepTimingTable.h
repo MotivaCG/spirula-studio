@@ -21,6 +21,7 @@
   X("bilagrid_affine.bilagrid_affine_fwd",           Appearance,  Pixels) \
   X("bilagrid_affine.bilagrid_sample_bwd",           Appearance,  Pixels) \
   X("bilagrid_affine.bilagrid_sample_fwd",           Appearance,  Pixels) \
+  X("bilagrid_depth.bilagrid_depth_bwd_tile",        Geometry,    Pixels) \
   X("bilagrid_depth.bilagrid_depth_bwd_v1_depth",    Geometry,    Pixels) \
   X("bilagrid_depth.bilagrid_depth_bwd_v1_grid",     Geometry,    Pixels) \
   X("bilagrid_depth.bilagrid_depth_bwd_v2",          Geometry,    Pixels) \
@@ -29,6 +30,7 @@
   X("bilagrid_loglinear.bilagrid_loglinear_bwd_v1_rgb",  Appearance, Pixels) \
   X("bilagrid_loglinear.bilagrid_loglinear_bwd_v2",  Appearance,  Pixels) \
   X("bilagrid_loglinear.bilagrid_loglinear_fwd",     Appearance,  Pixels) \
+  X("bilagrid_normal.bilagrid_normal_bwd_tile",      Geometry,    Pixels) \
   X("bilagrid_normal.bilagrid_normal_bwd_v1_grid",   Geometry,    Pixels) \
   X("bilagrid_normal.bilagrid_normal_bwd_v1_normal", Geometry,    Pixels) \
   X("bilagrid_normal.bilagrid_normal_bwd_v2",        Geometry,    Pixels) \
@@ -80,6 +82,12 @@
   X("densify.normalize_clip_map",                    Densify,     Pixels) \
   X("densify.visit_camera_stats",                    Densify,     Splats) \
   X("densify.visit_camera_stats_zero",               Densify,     Fixed) \
+  X("eval_score.eval_cc_apply",                      Scope,       Pixels) \
+  X("eval_score.eval_cc_sums",                       Scope,       Pixels) \
+  X("eval_score.eval_clamp",                         Scope,       Pixels) \
+  X("eval_score.eval_diff_sums",                     Scope,       Pixels) \
+  X("eval_score.eval_mask_bit0",                     Scope,       Pixels) \
+  X("eval_score.eval_ssim",                          Scope,       Pixels) \
   X("fpbo.fpbo",                                     Optimizer,   Splats) \
   X("fused_ssim.flip_bwd_inplace",                   Loss,        Pixels) \
   X("fused_ssim.flip_mask_cov",                      Loss,        Pixels) \

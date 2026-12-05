@@ -58,8 +58,11 @@ build into the tree `SS_BACKEND` names: `build_cuda/` or `build_vulkan/`.
 macOS has one backend and uses a single `build/`. The scripts pick the
 directory themselves — a `-B` of your own reaches CMake but not the build step
 that follows, so select the tree with `SS_BACKEND`, not with `-B`.
-`build_develop.bash` additionally caps the job count by available RAM
-(~750 MB/job).
+Both scripts cap the job count by free memory (~750 MB/job): on Linux the
+tighter of `MemAvailable` and any cgroup limit, on Windows the tighter of free
+RAM and free commit, since cl and nvcc fail "out of heap space" at the commit
+limit with RAM still free. They pass that figure to the configure as
+`SS_BUILD_FREE_MB`, which sizes the slangc pool (~3.5 GB/job).
 
 Compiler warnings are errors (`SS_WARNINGS_AS_ERRORS`, on in a plain CMake
 build too). If your compiler raises a warning ours do not and stops the build,
@@ -401,7 +404,7 @@ different form:
 |---|---|
 | `icon.png` | 1024², macOS canvas (824 of artwork, rounded). `package_macos.sh` resamples it into the bundle's `.icns` |
 | `icon.ico` | compiled into the `.exe` by `src/app/app.rc`. The resource is named `GLFW_ICON`, which is what GLFW's Win32 backend looks up for the window class — so Explorer, the taskbar and the window all get it from this one line |
-| `icon_128.png` | embedded and handed to `glfwSetWindowIcon` on X11 (`GuiMain.cpp`). Not called on Windows, which already has the resource, nor on macOS, where GLFW answers `GLFW_FEATURE_UNAVAILABLE` — a window there has no icon of its own |
+| `icon_128.png` | embedded and handed to `glfwSetWindowIcon` on X11 (`Artwork.cpp`). Not called on Windows, which already has the resource, nor on macOS, where GLFW answers `GLFW_FEATURE_UNAVAILABLE` — a window there has no icon of its own |
 | `banner.png` | embedded, and drawn across the top of the GUI's home screen (`GuiApp::draw_home_banner`). Same shape and camera as the icon, framed wide and close |
 
 The derived forms are committed rather than generated, because a Windows build
@@ -409,6 +412,15 @@ must not need Python. The two desktop ones are cropped past the macOS inset,
 which would otherwise leave them a tenth smaller than every neighbour in a
 taskbar. The banner carries no text — the product name and tagline are drawn
 over it by ImGui, so they stay translatable.
+
+Those files are the default design, *rainbow*. Settings > Icon & Banner
+offers others, picked separately for the icon and the banner and kept in
+`gui.conf`. They change the menu bar, About, the home banner, the window
+icon on X11 and Windows, and the Linux launcher's icon; the macOS bundle
+and the web viewers keep rainbow. `tools/make_icon.py --theme all` renders
+them into `assets/artwork/`: a 256² PNG icon and a 1600×480 JPEG banner
+each. `ss_embed_artwork()` in `cmake/SsApps.cmake` lists the ones the build
+embeds; comment a name out there to leave that design out.
 
 The bundle carries **one binary**. That is only honest because a default
 macOS build links MoltenVK statically (`cmake/SsVulkan.cmake`) and swaps every
