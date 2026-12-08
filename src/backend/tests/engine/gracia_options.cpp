@@ -85,8 +85,8 @@ int main() {
         for (size_t i = 0; i < fit.size(); ++i) fit[i] = 0.001f * float(i);
         backend::memcpy_sync(engine().ppisp.params.data_ptr(), fit.data(), fit.size() * sizeof(float),
                              backend::MemcpyKind::HostToDevice);
-        engine_save_checkpoint(root.string(), true, 7, 16, "filtered");
-        engine_save_checkpoint(root.string(), true, 7, 16, "teacher", false, "", true);
+        engine_save_checkpoint(root.string(), true, 7, {16, "filtered"});
+        engine_save_checkpoint(root.string(), true, 7, {16, "teacher", false, false, "", true});
         require(vertices(root / "filtered.ply") == 1 && vertices(root / "teacher.ply") == 3,
                 "keep-all export changed filtering of finite or non-finite splats");
         std::vector<float> restored(fit.size(), 0.0f);
@@ -104,11 +104,11 @@ int main() {
         std::vector<float> coefficients(27, 0.02f);
         backend::memcpy_sync(engine().background.sh_coeffs.data_ptr(), coefficients.data(),
                              coefficients.size() * sizeof(float), backend::MemcpyKind::HostToDevice);
-        engine_save_checkpoint((root / "sky-a").string(), false, 8, 16);
+        engine_save_checkpoint((root / "sky-a").string(), false, 8, {16});
         for (size_t i = 3; i < coefficients.size(); ++i) coefficients[i] = 0.1f * float(i);
         backend::memcpy_sync(engine().background.sh_coeffs.data_ptr(), coefficients.data(),
                              coefficients.size() * sizeof(float), backend::MemcpyKind::HostToDevice);
-        engine_save_checkpoint((root / "sky-b").string(), true, 8, 16);
+        engine_save_checkpoint((root / "sky-b").string(), true, 8, {16});
         require(bytes(root / "sky-a/background.webp") == bytes(root / "sky-b/background.webp"),
                 "inactive SH bands leaked into the exported background");
         require(ckpt::export_background_from_checkpoint(root / "sky-b", root / "standalone.webp", 32, 16) &&

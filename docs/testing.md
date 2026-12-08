@@ -37,10 +37,10 @@ sort/scan).
 `footprint_exact` is self-checking on both backends: every camera model
 renders random 3DGUT and 2DGS splats twice through the real forward
 rasterizer, binned and culled as the engine does and with every splat in every
-tile, and the two images must agree to one 8-bit level (they are bit-identical
-on Vulkan). The reference takes its visible set from the host, so a splat the
-projection wrongly culls fails it too; `noslab` and `nobox` say which bound a
-failure comes from (docs/notes/footprint.md).
+tile, and the images must agree to one 8-bit level (a quarter level for the
+centered panorama). The reference takes its visible set from the host, so a
+splat the projection wrongly culls fails it too. The `noslab` and `nobox`
+modes help identify which bound caused a failure (docs/notes/footprint.md).
 
 `missing_depth_supervision` is self-checking on both backends: missing and
 all-zero reference depth must give zero depth loss and gradients, while valid
@@ -68,8 +68,8 @@ masked and not, the mask resample) to that host reference; `bench W H` times it.
 evaluation definitions.
 
 `checkpoint_ply` checks checkpoint filtering, row order, partial output chunks,
-empty output, and 8/16/32-bit SH with both packed layouts; Vulkan also covers
-spherical-beta lobes. Run with `OMP_NUM_THREADS=1` to check serial packing.
+empty output, 8/16/32-bit SH with both packed layouts, and spherical-beta
+lobes. Run with `OMP_NUM_THREADS=1` to check serial packing.
 `./build_vulkan/checkpoint_ply . 2000000 8 1` times three saves of two million
 synthetic splats with 8-bit SH and FPBO storage (last argument: 0 for per-cell
 storage). Temporary outputs are removed. Timings include device readback and
